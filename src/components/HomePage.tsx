@@ -1,9 +1,14 @@
 "use client";
 
-import { useLanguage } from "./LanguageProvider";
+import { FEATURES } from "@/data/features";
+import { AGE_GROUPS, WHATSAPP_NUMBER, whatsappLink } from "@/data/site-config";
+import { MeditationForm, OpinionForm, StoryForm } from "./Forms";
+import { HeroQuote } from "./HeroQuote";
 import { HeroVideo } from "./HeroVideo";
+import { useLanguage } from "./LanguageProvider";
+import { ScrollWords } from "./ScrollWords";
 import { SiteHeader } from "./SiteHeader";
-import { MembershipDialog } from "./MembershipDialog";
+import { SocialIcon, SocialLinks, SOCIAL_NETWORKS } from "./SocialLinks";
 
 // Photo and line icon for each programme, in programme order.
 const PROGRAMME_VISUALS = [
@@ -30,8 +35,35 @@ const PROGRAMME_VISUALS = [
   },
 ];
 
-export function HomePage() {
-  const { content } = useLanguage();
+// Drawings for the You Are Not Alone activities, in the same order.
+const ACTIVITY_DRAWINGS = [
+  // People sitting in a circle
+  <g key="circle">
+    <circle className="tint" cx="48" cy="48" r="20" />
+    <circle cx="48" cy="14" r="9" />
+    <circle cx="77.500" cy="31" r="9" />
+    <circle cx="77.500" cy="65" r="9" />
+    <circle cx="48" cy="82" r="9" />
+    <circle cx="18.500" cy="65" r="9" />
+    <circle cx="18.500" cy="31" r="9" />
+  </g>,
+  // Sun going down over still water
+  <g key="quiet">
+    <path className="tint" d="M20 52a28 28 0 0 1 56 0Z" />
+    <path className="line" d="M8 52h80M20 66h56M34 80h28" />
+  </g>,
+  // One person resting on another's shoulder
+  <g key="shoulder">
+    <circle className="tint" cx="35" cy="37" r="12" />
+    <path className="tint" d="M8 86c0-20 10-32 25-32s25 12 25 32Z" />
+    <circle cx="57" cy="23" r="13" />
+    <path d="M40 86V62c0-13 8-21 20-21s28 11 28 31v14Z" />
+  </g>,
+];
+
+export function HomePage({ buildDate }: { buildDate: string }) {
+  const { content, language } = useLanguage();
+  const labels = FEATURES[language];
   const {
     hero,
     sisterhood,
@@ -43,6 +75,14 @@ export function HomePage() {
     connect,
     footer,
   } = content;
+  const { privateCard } = connect;
+  const whatsappHref = whatsappLink(labels.whatsapp.greeting);
+
+  const spiritPanels = [
+    { card: spirit.cards[0], photo: labels.spirit.sisterhood, position: "50% 20%" },
+    { card: spirit.cards[1], photo: labels.spirit.rest, position: "60% 20%" },
+    { card: spirit.cards[2], photo: labels.spirit.joy, position: "43% 50%" },
+  ];
 
   return (
     <>
@@ -83,6 +123,7 @@ export function HomePage() {
               </div>
               <p className="hero-roots">{hero.rootsNote}</p>
             </div>
+            <HeroQuote buildDate={buildDate} />
           </div>
         </section>
 
@@ -102,6 +143,7 @@ export function HomePage() {
             <div className="col-copy">
               <h2 className="section-heading">{about.heading}</h2>
               {about.paragraphs.map(paragraph => <p key={paragraph} className="body-text">{paragraph}</p>)}
+              <p className="registration">{labels.registration}</p>
               <div className="cta-row"><a className="btn btn-navy" href="#founder">{about.ctaLabel}</a></div>
             </div>
           </div>
@@ -154,25 +196,100 @@ export function HomePage() {
                 <div>
                   <p className="schedule-box">{sisterhood.founding.openingSchedule}</p>
                   <p className="body-text">{sisterhood.founding.intro}</p>
-                  <MembershipDialog />
+                  <MeditationForm />
                 </div>
               </div>
 
               <div
                 id="age-availability"
-                className="age-grid"
+                className="age-grid is-three"
                 role="group"
                 aria-label={sisterhood.founding.availabilityLabel}
               >
-                {sisterhood.founding.ageGroups.map((group) => (
-                  <div key={group.range} className="age-tile">
-                    <span className="age-range">{group.range}</span>
-                    <span className="age-cap">{group.capturedLabel}</span>
+                {AGE_GROUPS.map((group) => (
+                  <div key={group} className="age-tile">
+                    <span className="age-range">{group}</span>
+                    <span className="age-cap">{sisterhood.founding.perGroupLabel}</span>
                   </div>
                 ))}
               </div>
-              <p className="captured-note">{sisterhood.founding.capturedStateNote}</p>
             </div>
+          </div>
+        </section>
+
+        <section id="you-are-not-alone" className="section-pad">
+          <div className="container-mid">
+            <div className="alone-top">
+              <div>
+                <p className="eyebrow">{youAreNotAlone.eyebrow}</p>
+                <h2 className="section-heading">
+                  {youAreNotAlone.headingLines.join(" ")}
+                </h2>
+                <p className="alone-text">{youAreNotAlone.description}</p>
+                <a className="btn btn-navy" href="#connect">
+                  {youAreNotAlone.ctaLabel}
+                </a>
+              </div>
+              <div className="alone-photo">
+                <img
+                  src="./assets/listening.webp"
+                  alt={labels.listeningAlt}
+                  width={1080}
+                  height={640}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <p className="alone-bubble">{youAreNotAlone.subtitle}</p>
+              </div>
+            </div>
+
+            <ul className="alone-activities">
+              {youAreNotAlone.pillars.map((pillar, index) => (
+                <li key={pillar.title}>
+                  <svg viewBox="0 0 96 96" aria-hidden="true">
+                    {ACTIVITY_DRAWINGS[index]}
+                  </svg>
+                  <div>
+                    <h3>{pillar.title}</h3>
+                    <p>{pillar.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="alone-note">{youAreNotAlone.statusNote}</p>
+          </div>
+        </section>
+
+        <section id="spirit" className="section-pad spirit-section">
+          <div className="container-wide">
+            <div className="spirit-head">
+              <div>
+                <p className="eyebrow">{spirit.eyebrow}</p>
+                <h2 className="section-heading">
+                  <ScrollWords key={language} text={spirit.heading} />
+                </h2>
+              </div>
+              <p>{spirit.lead}</p>
+            </div>
+            <ul className="spirit-panels">
+              {spiritPanels.map(({ card, photo, position }) => (
+                <li key={photo.src}>
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    width={photo.width}
+                    height={photo.height}
+                    style={{ objectPosition: position }}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div>
+                    <h3>{card.title}</h3>
+                    <p>{card.caption}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -196,7 +313,7 @@ export function HomePage() {
                       </svg>
                       <h3 className="card-heading">{item.title}</h3>
                       <p>{item.description}</p>
-                      {item.href === "#connect" && <a href={item.href}>{item.ctaLabel}</a>}
+                      <a href={item.href}>{item.ctaLabel}</a>
                     </div>
                     <img
                       src={visual.src}
@@ -211,46 +328,178 @@ export function HomePage() {
                 );
               })}
             </div>
+
+            <article id="share-your-story" className="story-feature">
+              <div className="story-copy">
+                <h3 className="section-heading">{labels.story.title}</h3>
+                <p className="story-about">{programmes.items[2].title}</p>
+                <p>{labels.story.lead}</p>
+                <StoryForm />
+                <p className="story-promise">{labels.story.promise}</p>
+              </div>
+              <img
+                src="./assets/story-portrait.webp"
+                alt={labels.story.portraitAlt}
+                width={942}
+                height={980}
+                loading="lazy"
+                decoding="async"
+              />
+            </article>
           </div>
         </section>
 
-        <section id="founder" className="founder-letter" aria-labelledby="founder-letter-heading">
-          <figure className="founder-letter-composition">
-            <img src="/assets/founder-cutout.webp" width={760} height={960}
-              alt={founder.image.alt} loading="lazy" decoding="async" />
-            <figcaption className="founder-letter-card">
-              <h2 id="founder-letter-heading" className="eyebrow">{founder.eyebrow}</h2>
+        <section
+          id="founder"
+          className="founder-stage"
+          aria-labelledby="founder-heading"
+        >
+          <div className="container-wide founder-stage-layout">
+            <img
+              src="./assets/founder-seated.webp"
+              alt={founder.image.alt}
+              width={715}
+              height={1401}
+              loading="lazy"
+              decoding="async"
+            />
+            <figure>
+              <h2 id="founder-heading">{founder.eyebrow}</h2>
               <blockquote>{founder.quote}</blockquote>
-              <strong>{founder.name}</strong>
-              <span>{founder.role}</span>
-            </figcaption>
-          </figure>
+              <figcaption>
+                <strong>{founder.name}</strong>
+                {founder.role}
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section id="connect" className="section-pad connect-section">
+          <div className="container-wide">
+            <div className="connect-top">
+              <div className="connect-info">
+                <h2 className="section-heading">{connect.heading}</h2>
+                <p className="body-text">{connect.lead}</p>
+                <dl>
+                  <div>
+                    <dt>{labels.whatsapp.label}</dt>
+                    <dd>
+                      <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+                        {WHATSAPP_NUMBER}
+                      </a>
+                      <small>{labels.whatsapp.note}</small>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{connect.emailLabel}</dt>
+                    <dd>
+                      <a href={connect.emailHref}>{connect.emailDisplay}</a>
+                    </dd>
+                  </div>
+                </dl>
+                <SocialLinks />
+              </div>
+
+              <aside className="opinion-card">
+                <div>
+                  <h3>{labels.opinion.cardTitle}</h3>
+                  <p>{labels.opinion.cardLead}</p>
+                  <OpinionForm />
+                </div>
+                <img
+                  src="./assets/founder-welcome.webp"
+                  alt={labels.opinion.portraitAlt}
+                  width={678}
+                  height={794}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </aside>
+            </div>
+
+            <div className="listen">
+              <div>
+                <h3>{privateCard.heading}</h3>
+                <p className="body-text">{privateCard.lead}</p>
+                <div className="listen-actions">
+                  <a
+                    className="btn btn-navy"
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {labels.whatsapp.button}
+                  </a>
+                  <a className="btn btn-outline-navy" href={privateCard.emailHref}>
+                    {privateCard.emailLabel}
+                  </a>
+                </div>
+                <p className="listen-note">{privateCard.bookingStatus}</p>
+              </div>
+              <div className="listen-details">
+                <details>
+                  <summary>{privateCard.notPublicTitle}</summary>
+                  <p>{privateCard.notPublicBody}</p>
+                </details>
+                <details>
+                  <summary>{privateCard.peerSupportSummary}</summary>
+                  <p>{privateCard.peerSupportDetails}</p>
+                </details>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
 
-      <footer id="connect" className="site-footer compact-footer">
+      <footer id="footer" className="site-footer compact-footer">
         <div className="container-wide footer-strip">
 
-          <p className="footer-signoff">{footer.tagline}</p>
+          <div className="footer-signoff">
+            <p>{footer.tagline}</p>
+            <p className="footer-words" lang="sw">
+              {footer.mottoLines[0]}
+              <br />
+              {footer.mottoLines[1]}
+            </p>
+          </div>
           <div className="footer-reach"><h2>{footer.contactHeading}</h2>
           <nav className="footer-channels" aria-label={footer.contactHeading}>
-            {[
-              [connect.phoneHref, connect.callLabel, "M5 3h4l2 5-3 2a16 16 0 0 0 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 14 3 5c0-1 1-2 2-2Z"],
-              [connect.emailHref, connect.emailLabel, "M3 5h18v14H3z M3 6l9 7 9-7"],
-              [connect.privateCard.smsHref, connect.privateCard.smsLabel, "M3 4h18v13H9l-6 4V4z M7 9h10 M7 12h7"],
-              [connect.facebookHref, connect.facebookLabel, "M14 22v-9h3l.5-4H14V7c0-1 .4-2 2-2h2V2h-3c-3 0-5 2-5 5v2H7v4h3v9"],
-              [connect.instagramHref, connect.instagramLabel, "M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M17.5 6.5h.1"],
-            ].map(([href,label,path]) => (
-              <a key={href} href={href} aria-label={href === connect.phoneHref ? label + ": " + connect.phoneDisplay : href === connect.emailHref ? label + ": " + connect.emailDisplay : label} title={label}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>
-                {href === connect.phoneHref && <span>{connect.phoneDisplay}</span>}
-                {href === connect.emailHref && <span>{connect.emailDisplay}</span>}
+            <a
+              className="footer-contact"
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <SocialIcon name="whatsapp" />
+              <span>
+                {WHATSAPP_NUMBER}
+                <small>
+                  {labels.whatsapp.label}. {labels.whatsapp.note}
+                </small>
+              </span>
+            </a>
+            <a className="footer-contact" href={connect.emailHref}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 5h18v14H3z M3 6l9 7 9-7" />
+              </svg>
+              <span>{connect.emailDisplay}</span>
+            </a>
+            {SOCIAL_NETWORKS.map((network) => (
+              <a
+                key={network.id}
+                href={network.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${network.name} (${labels.newTab})`}
+                title={network.name}
+              >
+                <SocialIcon name={network.id} />
               </a>
             ))}
           </nav>
           </div>
           <div className="footer-colophon">
-            <small>{footer.copyright}</small>
+            <small>{footer.copyright}. {labels.registration}</small>
             <a href="#home">{footer.backToTop} <span aria-hidden="true">↑</span></a>
           </div>
         </div>

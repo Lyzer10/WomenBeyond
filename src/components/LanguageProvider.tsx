@@ -4,7 +4,7 @@ import {
   createContext,
   useContext,
   useEffect,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import type { Language, PageContent } from "@/data/content";
@@ -17,6 +17,40 @@ interface LanguageContextValue {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
+// The chosen language is remembered in the visitor's own browser, so it is
+// still there on the next visit.
+const STORAGE_KEY = "wbl-language";
+const listeners = new Set<() => void>();
+let chosen: Language | undefined;
+
+function readLanguage(): Language {
+  if (!chosen) {
+    try {
+      chosen = localStorage.getItem(STORAGE_KEY) === "sw" ? "sw" : "en";
+    } catch {
+      chosen = "en"; // Storage is blocked in this browser.
+    }
+  }
+  return chosen;
+}
+
+function setLanguage(language: Language) {
+  chosen = language;
+  try {
+    localStorage.setItem(STORAGE_KEY, language);
+  } catch {
+    // Storage is blocked. The choice still lasts until the site is closed.
+  }
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 interface LanguageProviderProps {
   initialContent: Record<Language, PageContent>;
   children: ReactNode;
@@ -26,20 +60,21 @@ export function LanguageProvider({
   initialContent,
   children,
 }: LanguageProviderProps) {
-  const [language, setLanguage] = useState<Language>("en");
+  const language = useSyncExternalStore<Language>(
+    subscribe,
+    readLanguage,
+    () => "en"
+  );
 
   useEffect(() => {
     document.documentElement.lang = language;
-  }, [language]);
-
-  const value: LanguageContextValue = {
-    language,
-    setLanguage,
-    content: initialContent[language],
-  };
+    document.title = initialContent[language].title;
+  }, [language, initialContent]);
 
   return (
-    <LanguageContext.Provider value={value}>
+    <LanguageContext.Provider
+      value={{ language, setLanguage, content: initialContent[language] }}
+    >
       {children}
     </LanguageContext.Provider>
   );

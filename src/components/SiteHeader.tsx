@@ -49,11 +49,14 @@ export function SiteHeader() {
             <a href="#about" onClick={closeMenu}>
               {header.nav.about}
             </a>
-            <a href="#programmes" onClick={closeMenu}>
-              {header.nav.programmes}
-            </a>
             <a href="#sisterhood" onClick={closeMenu}>
               {header.nav.sisterhood}
+            </a>
+            <a href="#you-are-not-alone" onClick={closeMenu}>
+              {content.programmes.items[0].title}
+            </a>
+            <a href="#share-your-story" onClick={closeMenu}>
+              {header.nav.story}
             </a>
             <a href="#connect" onClick={closeMenu}>
               {header.nav.connect}
