@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title,
   description,
+  alternates: { canonical: "/" },
   // Picture and words shown when the link is shared, for example on WhatsApp.
   openGraph: {
     title,

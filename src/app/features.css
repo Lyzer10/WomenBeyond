@@ -1198,9 +1198,47 @@ main .founding-title {
   color: var(--text-muted);
 }
 
-.form-status a {
+.send-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin: 0.9rem 0;
+}
+
+.send-choices .btn {
+  gap: 0.6rem;
+}
+
+.send-choices svg {
+  width: 20px;
+  height: 20px;
+}
+
+.send-email {
+  padding: 0.6rem 0;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.send-details {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.not-found {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.1rem;
+  min-height: 100svh;
+  padding: 2rem;
+  text-align: center;
+}
+
+.not-found img {
+  width: 150px;
+  height: auto;
 }
 
 .btn[aria-disabled="true"] {

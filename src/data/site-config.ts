@@ -6,23 +6,21 @@
 /**
  * 1. EMAIL FOR ALL FORMS (meditation programme, opinions, stories)
  *
- * Step 1: Put the final email address in RECIPIENT_EMAIL.
- * Step 2: Go to https://web3forms.com, enter that SAME address, and it will
- *         email you an access key. Paste the key in FORM_ACCESS_KEY.
+ * Step 1: RECIPIENT_EMAIL is the WBL inbox.
+ * Step 2: Go to https://web3forms.com and enter that SAME address. The access
+ *         key is emailed to that inbox. Paste the key in FORM_ACCESS_KEY.
  *
  * The key decides which inbox receives the forms. It is made to be used in a
  * public website, so it is fine for it to be visible here.
- * Until both are filled in, the forms tell visitors that online sending is not
- * ready and show the phone number and email instead.
+ * Until the key is filled in, the forms open WhatsApp or the visitor's own
+ * email with the answers already written, and the visitor presses send there.
  */
-export const RECIPIENT_EMAIL = "";
+export const RECIPIENT_EMAIL = "womenbeyondlimits2021@gmail.com";
 export const FORM_ACCESS_KEY = "";
 
 /**
  * 2. WHATSAPP NUMBER (messages only, no calls). Change it here and it changes
  *    everywhere on the site. Write it with the country code.
- *
- * PLACEHOLDER: replace with the final WhatsApp number.
  */
 export const WHATSAPP_NUMBER = "+255 754 544 587";
 
@@ -41,5 +39,5 @@ export const SOCIAL_LINKS = {
 /** 4. AGE GROUPS. Used in the form and on the page. */
 export const AGE_GROUPS = ["18–29", "30–39", "40–60+"];
 
-/** 5. WEBSITE ADDRESS. Used when the link is shared. */
+/** 5. WEBSITE ADDRESS. Used when the link is shared and by Google. */
 export const SITE_URL = "https://women-beyond-limits.vercel.app";

@@ -15,6 +15,7 @@ import {
   whatsappLink,
 } from "@/data/site-config";
 import { useLanguage } from "./LanguageProvider";
+import { SocialIcon } from "./SocialLinks";
 
 export type FormErrors = Record<string, string>;
 type Status = "idle" | "invalid" | "sending" | "sent" | "failed" | "notReady";
@@ -27,6 +28,23 @@ export const isContact = (value: string) => isEmail(value) || isPhone(value);
 /** Trimmed text of a form field. */
 export const text = (data: FormData, name: string) =>
   String(data.get(name) ?? "").trim();
+
+/** Very long links can fail, so a long answer is pasted by the visitor. */
+const MAX_LINK_TEXT = 1800;
+const PASTE_HERE = "...";
+
+/** The answers as one message. Long answers are left for pasting if asked. */
+const asMessage = (
+  subject: string,
+  answers: Record<string, string>,
+  leaveLong: boolean
+) =>
+  `${subject}\n\n` +
+  Object.entries(answers)
+    .map(([label, value]) =>
+      `${label}: ${leaveLong && value.length > 150 ? PASTE_HERE : value}`
+    )
+    .join("\n");
 
 /** Sends the answers to the inbox set in site-config.ts. Throws on failure. */
 async function sendToInbox(
@@ -70,12 +88,14 @@ interface EmailFormProps {
 
 /** Shared form: checks the fields, sends them by email, shows the result. */
 export function EmailForm(props: EmailFormProps) {
-  const { content, language } = useLanguage();
+  const { language } = useLanguage();
   const labels = FEATURES[language].form;
   const successRef = useRef<HTMLHeadingElement>(null);
   const [errors, setErrors] = useState<FormErrors>({});
   const [errorLanguage, setErrorLanguage] = useState(language);
   const [status, setStatus] = useState<Status>("idle");
+  const [written, setWritten] = useState({ message: "", fits: true });
+  const statusRef = useRef<HTMLDivElement>(null);
 
   // Messages belong to the language they were written in.
   if (errorLanguage !== language) {
@@ -86,6 +106,9 @@ export function EmailForm(props: EmailFormProps) {
 
   useEffect(() => {
     if (status === "sent") successRef.current?.focus();
+    if (status === "notReady" || status === "failed") {
+      statusRef.current?.scrollIntoView({ block: "nearest" });
+    }
   }, [status]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -104,7 +127,14 @@ export function EmailForm(props: EmailFormProps) {
       if (first instanceof HTMLElement) first.focus();
       return;
     }
-    if (!RECIPIENT_EMAIL || !FORM_ACCESS_KEY) {
+    const answers = props.answers(data);
+    const whole = asMessage(props.subject, answers, false);
+    const fits = encodeURIComponent(whole).length <= MAX_LINK_TEXT;
+    setWritten({
+      message: fits ? whole : asMessage(props.subject, answers, true),
+      fits,
+    });
+    if (!FORM_ACCESS_KEY) {
       setStatus("notReady");
       return;
     }
@@ -113,7 +143,7 @@ export function EmailForm(props: EmailFormProps) {
     try {
       await sendToInbox(
         props.subject,
-        props.answers(data),
+        answers,
         text(data, "contact"),
         text(data, "website") !== ""
       );
@@ -148,7 +178,9 @@ export function EmailForm(props: EmailFormProps) {
     );
   }
 
-  const email = RECIPIENT_EMAIL || content.connect.emailDisplay;
+  const mailHref =
+    `mailto:${RECIPIENT_EMAIL}?subject=${encodeURIComponent(props.subject)}` +
+    `&body=${encodeURIComponent(written.message.replace(/\r?\n/g, "\r\n"))}`;
 
   return (
     <form
@@ -190,24 +222,34 @@ export function EmailForm(props: EmailFormProps) {
       </div>
 
       <div
+        ref={statusRef}
         role="status"
         className={`form-status${
-          ["invalid", "failed", "notReady"].includes(status) ? " is-error" : ""
+          ["invalid", "failed"].includes(status) ? " is-error" : ""
         }`}
       >
         {status === "invalid" && labels.check}
         {(status === "failed" || status === "notReady") && (
           <>
-            {labels[status]}{" "}
-            <a
-              href={whatsappLink(FEATURES[language].whatsapp.greeting)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              WhatsApp {WHATSAPP_NUMBER}
-            </a>
-            {", "}
-            <a href={`mailto:${email}`}>{email}</a>
+            <p>{labels[status]}</p>
+            {!written.fits && <p>{labels.copyFirst}</p>}
+            <div className="send-choices">
+              <a
+                className="btn btn-navy"
+                href={whatsappLink(written.message)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <SocialIcon name="whatsapp" />
+                {labels.byWhatsapp}
+              </a>
+              <a className="send-email" href={mailHref}>
+                {labels.byEmail}
+              </a>
+            </div>
+            <p className="send-details">
+              WhatsApp {WHATSAPP_NUMBER} · {RECIPIENT_EMAIL}
+            </p>
           </>
         )}
       </div>
