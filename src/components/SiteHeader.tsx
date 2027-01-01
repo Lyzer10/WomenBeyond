@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FEATURES } from "@/data/features";
 import { useLanguage } from "./LanguageProvider";
 
 export function SiteHeader() {
@@ -57,6 +58,9 @@ export function SiteHeader() {
             </a>
             <a href="#share-your-story" onClick={closeMenu}>
               {header.nav.story}
+            </a>
+            <a href="#gallery" onClick={closeMenu}>
+              {FEATURES[language].gallery.nav}
             </a>
             <a href="#connect" onClick={closeMenu}>
               {header.nav.connect}

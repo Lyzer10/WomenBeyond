@@ -31,7 +31,7 @@ function quotesUpTo(today: string) {
   return [...dated, ...DAILY_QUOTES.filter((entry) => !entry.date)];
 }
 
-const formatDate = (date: string, language: string) =>
+export const formatDate = (date: string, language: string) =>
   new Intl.DateTimeFormat(language === "sw" ? "sw-TZ" : "en-GB", {
     day: "numeric",
     month: "long",

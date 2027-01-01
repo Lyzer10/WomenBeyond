@@ -1,9 +1,12 @@
 "use client";
 
 import { FEATURES } from "@/data/features";
+import type { GalleryItem } from "@/data/gallery";
 import { AGE_GROUPS, WHATSAPP_NUMBER, whatsappLink } from "@/data/site-config";
+import { SPECIAL_MESSAGE, SPECIAL_MESSAGE_WORDS } from "@/data/special-message";
 import { MeditationForm, OpinionForm, StoryForm } from "./Forms";
-import { HeroQuote } from "./HeroQuote";
+import { Gallery } from "./Gallery";
+import { formatDate, HeroQuote } from "./HeroQuote";
 import { HeroVideo } from "./HeroVideo";
 import { useLanguage } from "./LanguageProvider";
 import { ScrollWords } from "./ScrollWords";
@@ -61,7 +64,13 @@ const ACTIVITY_DRAWINGS = [
   </g>,
 ];
 
-export function HomePage({ buildDate }: { buildDate: string }) {
+export function HomePage({
+  buildDate,
+  gallery,
+}: {
+  buildDate: string;
+  gallery: GalleryItem[];
+}) {
   const { content, language } = useLanguage();
   const labels = FEATURES[language];
   const {
@@ -76,6 +85,7 @@ export function HomePage({ buildDate }: { buildDate: string }) {
     footer,
   } = content;
   const { privateCard } = connect;
+  const message = SPECIAL_MESSAGE_WORDS[language];
   const whatsappHref = whatsappLink(labels.whatsapp.greeting);
 
   const spiritPanels = [
@@ -130,22 +140,42 @@ export function HomePage({ buildDate }: { buildDate: string }) {
         <div className="statement-band"><div className="container-wide"><p className="statement-text">{hero.quoteText}</p></div></div>
 
         <section id="about" className="section-pad">
-          <div className="container-mid two-col-split">
-            <figure className="media-figure">
-              <div className="aspect-3-2 media-box">
+          <div className="container-wide about-grid">
+            <div className="about-card">
+              <figure>
                 <img src={about.image.src} alt={about.image.alt} width={about.image.width}
-                  height={about.image.height} className="cover-img object-top-balanced" loading="lazy" decoding="async" />
-              </div>
-              <figcaption className="media-caption-bar">
-                <strong>{about.imageTitle}</strong><span>{about.imageSubtitle}</span>
-              </figcaption>
-            </figure>
-            <div className="col-copy">
+                  height={about.image.height} loading="lazy" decoding="async" />
+                <figcaption>
+                  <strong>{about.imageTitle}</strong> {about.imageSubtitle}
+                </figcaption>
+              </figure>
+              <div>
               <h2 className="section-heading">{about.heading}</h2>
               {about.paragraphs.map(paragraph => <p key={paragraph} className="body-text">{paragraph}</p>)}
               <p className="registration">{labels.registration}</p>
               <div className="cta-row"><a className="btn btn-navy" href="#founder">{about.ctaLabel}</a></div>
+              </div>
             </div>
+
+            <figure className="special-message">
+              <p className="message-label">
+                <strong>{message.label}</strong>
+                <time dateTime={SPECIAL_MESSAGE.date}>
+                  {formatDate(SPECIAL_MESSAGE.date, language)}
+                </time>
+              </p>
+              <blockquote>
+                {message.text} <em>{message.highlight}</em>
+              </blockquote>
+              <figcaption>
+                <strong>{SPECIAL_MESSAGE.author}</strong>
+                {founder.role}
+              </figcaption>
+              <span className="message-portrait">
+                <img src="./assets/founder-cutout.webp" alt={founder.image.alt}
+                  width={760} height={960} loading="lazy" decoding="async" />
+              </span>
+            </figure>
           </div>
         </section>
 
@@ -347,6 +377,10 @@ export function HomePage({ buildDate }: { buildDate: string }) {
               />
             </article>
           </div>
+        </section>
+
+        <section id="gallery" className="section-pad gallery-section">
+          <Gallery items={gallery} />
         </section>
 
         <section

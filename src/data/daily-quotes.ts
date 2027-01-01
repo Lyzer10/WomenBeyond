@@ -14,8 +14,10 @@
    time). Quotes for the coming days can be added in advance, and each one
    appears on its own date. Visitors can look back with the small arrows.
 
-   Quotes without a date are never shown first. They come after the dated
-   ones when visitors look back.
+   Quotes without a date come after the dated ones. They are shown first
+   only while there is no dated quote.
+
+   The large New Year message is in special-message.ts.
 ------------------------------------------------------------------- */
 
 export interface DailyQuoteEntry {
@@ -28,12 +30,6 @@ export interface DailyQuoteEntry {
 export const DAILY_QUOTES: DailyQuoteEntry[] = [
   // ADD NEW QUOTES BELOW THIS LINE
 
-  {
-    date: "2027-01-01",
-    quote: "An opportunity to see life differently.",
-    quoteSw: "Fursa ya kuyatazama maisha kwa namna tofauti.",
-    author: "Alice Florence Mazoko",
-  },
   {
     quote: "Every small step matters, even when progress is difficult to see.",
     quoteSw: "Kila hatua ndogo ina maana, hata kama maendeleo hayaonekani kwa urahisi.",

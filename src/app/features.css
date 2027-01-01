@@ -187,6 +187,421 @@ main .founding-title {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* About: photo with text, and the special message beside it */
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 1.25rem;
+}
+
+.about-grid > * {
+  overflow: hidden;
+  margin: 0;
+  border-radius: 28px;
+}
+
+.about-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--page-cream);
+}
+
+.about-card figure {
+  position: relative;
+  flex: 1;
+  min-height: 270px;
+  margin: 0;
+}
+
+.about-card img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 14%;
+}
+
+.about-card figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 3rem clamp(1.5rem, 3vw, 2rem) 0.8rem;
+  background: linear-gradient(transparent, rgba(52, 19, 47, 0.85));
+  color: var(--text-white);
+  font-size: 15px;
+}
+
+.about-card > div {
+  padding: clamp(1.4rem, 2.5vw, 1.75rem) clamp(1.5rem, 3vw, 2rem) clamp(1.5rem, 3vw, 2rem);
+}
+
+.about-card .section-heading {
+  font-size: clamp(1.6rem, 2.4vw, 1.85rem);
+}
+
+.about-card .body-text {
+  margin-top: 0.75rem;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.about-card .registration {
+  margin-top: 0.9rem;
+}
+
+.about-card .cta-row {
+  margin-top: 1.1rem;
+}
+
+/* Special message: date line, the words, then Alice in front of the arch */
+.special-message {
+  display: grid;
+  grid-template:
+    "label label" auto
+    "words words" 1fr
+    "name portrait" auto / minmax(0, 1fr) minmax(0, 1.55fr);
+  column-gap: 1rem;
+  padding: clamp(1.5rem, 2.5vw, 2rem) clamp(1.5rem, 2.5vw, 2rem) 0;
+  background-color: var(--page-cream);
+}
+
+.message-label {
+  grid-area: label;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border-gray);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.message-label strong {
+  color: var(--rose);
+}
+
+.special-message blockquote {
+  grid-area: words;
+  align-self: center;
+  margin: 1.4rem 0;
+  font-family: var(--font-playfair);
+  font-size: clamp(1.5rem, 2.35vw, 1.85rem);
+  line-height: 1.32;
+  color: var(--plum-heading);
+  text-wrap: pretty;
+}
+
+.special-message em {
+  color: var(--rose);
+}
+
+.special-message figcaption {
+  grid-area: name;
+  align-self: end;
+  padding-bottom: clamp(1.5rem, 2.5vw, 2rem);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.special-message figcaption strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--plum-heading);
+}
+
+.message-portrait {
+  grid-area: portrait;
+  align-self: end;
+  position: relative;
+  display: block;
+  padding: 0 4%;
+}
+
+.message-portrait::before {
+  content: "";
+  position: absolute;
+  inset: 9% 0 0;
+  border-radius: 999px 999px 0 0;
+  background-color: #f6d9e3;
+}
+
+.message-portrait img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Gallery */
+.gallery-section {
+  background-color: var(--surface-white);
+}
+
+.gallery-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.gallery-head .body-text {
+  margin-top: 0.6rem;
+}
+
+.gallery-arrows {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.6rem;
+}
+
+.gallery-arrows button {
+  width: 46px;
+  height: 46px;
+  padding: 10px;
+  border: 1px solid var(--plum-primary);
+  border-radius: 999px;
+  background: none;
+  color: var(--plum-primary);
+  cursor: pointer;
+}
+
+.gallery-arrows button:hover {
+  background-color: var(--plum-primary);
+  color: var(--text-white);
+}
+
+.gallery-arrows svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Two rows that move sideways. Big and tall photos fill both rows. */
+.gallery-strip {
+  --gap: 0.875rem;
+  display: flex;
+  margin-top: 1.75rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.gallery-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.gallery-strip ul {
+  flex: none;
+  display: grid;
+  grid-template-rows: repeat(2, clamp(130px, 15vw, 185px));
+  grid-auto-columns: clamp(84px, 9.5vw, 122px);
+  grid-auto-flow: column dense;
+  gap: var(--gap);
+  padding-right: var(--gap);
+}
+
+.gallery-strip li {
+  grid-column: span 2;
+}
+
+.gallery-strip .is-big {
+  grid-area: span 2 / span 4;
+}
+
+.gallery-strip .is-wide {
+  grid-column: span 3;
+}
+
+.gallery-strip .is-tall {
+  grid-row: span 2;
+}
+
+.gallery-strip button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 22px;
+  background-color: var(--surface-light);
+  cursor: pointer;
+}
+
+.gallery-strip button:focus-visible {
+  outline-offset: -4px;
+}
+
+.gallery-strip :is(img, video) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.gallery-strip button:hover :is(img, video) {
+  transform: scale(1.04);
+}
+
+.gallery-strip svg {
+  position: absolute;
+  bottom: 0.8rem;
+  left: 0.8rem;
+  width: 42px;
+  fill: var(--plum-primary);
+}
+
+.gallery-strip path {
+  fill: var(--text-white);
+}
+
+/* Large view of one photo or video */
+.gallery-viewer {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background-color: rgba(38, 12, 34, 0.97);
+  color: var(--text-white);
+}
+
+.gallery-viewer figure {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  margin: 0;
+  padding: 4.5rem 5.5rem 1.25rem;
+  pointer-events: none;
+}
+
+.gallery-viewer figure > :is(img, video) {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  margin: auto;
+  border-radius: 16px;
+  pointer-events: auto;
+}
+
+.gallery-viewer video {
+  width: min(100%, 960px);
+}
+
+.gallery-viewer figcaption {
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+  min-height: 2.75rem;
+  padding-top: 0.9rem;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.gallery-viewer small {
+  flex-shrink: 0;
+  font-size: 15px;
+  color: var(--pink-light);
+}
+
+.gallery-viewer > button {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  padding: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  background-color: rgba(52, 19, 47, 0.7);
+  color: var(--text-white);
+  cursor: pointer;
+}
+
+.gallery-viewer > button:hover {
+  background-color: var(--text-white);
+  color: var(--plum-heading);
+}
+
+.gallery-viewer > button:focus-visible {
+  outline: 3px solid var(--pink-light);
+  outline-offset: 2px;
+}
+
+.gallery-viewer > button svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.viewer-close {
+  top: 1rem;
+  right: 1.25rem;
+}
+
+.viewer-previous,
+.viewer-next {
+  top: calc(50% - 24px);
+}
+
+.viewer-previous {
+  left: 1.25rem;
+}
+
+.viewer-next {
+  right: 1.25rem;
+}
+
+@media (max-width: 900px) {
+  .about-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 600px) and (max-width: 900px) {
+  .special-message {
+    grid-template:
+      "label portrait" auto
+      "words portrait" 1fr
+      "name portrait" auto / minmax(0, 1fr) 260px;
+    column-gap: 2rem;
+  }
+}
+
+@media (max-width: 599px) {
+  .gallery-viewer figure {
+    padding: 5rem 1rem 5.5rem;
+  }
+
+  .viewer-previous,
+  .viewer-next {
+    top: auto;
+    bottom: 1.25rem;
+  }
+
+  .viewer-previous {
+    left: calc(50% - 60px);
+  }
+
+  .viewer-next {
+    right: calc(50% - 60px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-strip :is(img, video) {
+    transition: none;
+  }
+}
+
 /* You Are Not Alone: words beside the photo, then the three activities */
 .alone-top {
   display: grid;
