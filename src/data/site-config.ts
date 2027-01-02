@@ -40,4 +40,4 @@ export const SOCIAL_LINKS = {
 export const AGE_GROUPS = ["18–29", "30–39", "40–60+"];
 
 /** 5. WEBSITE ADDRESS. Used when the link is shared and by Google. */
-export const SITE_URL = "https://women-beyond-limits.vercel.app";
+export const SITE_URL = "https://beyondlimits.or.tz";
